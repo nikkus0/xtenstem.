@@ -214,3 +214,42 @@ window.togFaq = togFaq;
     });
   });
 })();
+
+// ── Module 5: print, form reset, optional bilingual audio ─────────
+(function () {
+  var form = document.getElementById('supportAgreement');
+  if (!form) return;
+
+  var printBtn = document.getElementById('printAgreement');
+  var msg = document.getElementById('agreementMessage');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  // Never submit: nothing typed here leaves the device (and never lands in the URL)
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  form.addEventListener('reset', function () {
+    if (msg) msg.textContent = 'Campos limpiados. Pueden volver a empezar cuando quieran.';
+  });
+
+  // Audio players only appear when a file is set (no broken players, no 404s).
+  // preload="none" => nothing downloads until someone presses play.
+  document.querySelectorAll('.m5-audio').forEach(function (box) {
+    var langs = [['es', 'Español'], ['kaq', 'Kaqchikel']];
+    var row, any = false;
+    langs.forEach(function (l) {
+      var src = (box.dataset[l[0]] || '').trim();
+      if (!src) return;
+      any = true;
+      row = document.createElement('div');
+      row.className = 'm5-audio-row';
+      var tag = document.createElement('span');
+      tag.textContent = l[1];
+      var a = document.createElement('audio');
+      a.controls = true;
+      a.preload = 'none';
+      a.src = src;
+      row.appendChild(tag);
+      row.appendChild(a);
+      box.appendChild(row);
+    });
+    if (any) box.classList.add('ready');
+  });
+})();
